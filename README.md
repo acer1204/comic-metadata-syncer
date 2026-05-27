@@ -463,3 +463,18 @@ npm run dev                     # Vite 跑在 http://localhost:5173,
 - **前端**: React 18 · Vite 5 · TypeScript 5 · axios
 - **容器**: Multi-stage Dockerfile (node 24-alpine → python 3.12-slim)
 - **部署**: Docker Compose,單一 port (8102 → 容器內 8000)
+
+---
+
+## License
+
+[MIT](LICENSE) — free for personal and commercial use, no warranty.
+The only obligation is keeping the copyright notice in copies or substantial portions of the software.
+
+---
+
+## Disclaimer / 免責聲明
+
+This project does not store, host, or redistribute any manga content. It only queries publicly available metadata APIs (Bangumi, AniList) under their respective terms of service. Users are responsible for complying with those terms.
+
+本專案不儲存、不託管、不轉發任何漫畫內容,僅查詢公開的 metadata API (Bangumi、AniList),並遵守各服務的使用條款。使用者需自行確保符合對應服務的規範。
