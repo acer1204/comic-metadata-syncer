@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Node / frontend build
+node_modules/
+dist/
+build/
+.vite/
+
+# Runtime data (settings.json holds user-supplied Bangumi token)
+data/
+*.db
+*.sqlite
+
+# Local env overrides
+.env
+.env.local
+.env.*.local
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Claude / AI tool artefacts
+.claude/

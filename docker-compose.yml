@@ -1,0 +1,20 @@
+name: comic-metadata-syncer        # docker compose project name → stack/network use this prefix
+
+services:
+  syncer:
+    build: .
+    image: comic-metadata-syncer:latest
+    container_name: comic-metadata-syncer
+    restart: unless-stopped
+    ports:
+      - "8102:8000"
+    volumes:
+      - ./data:/app/data       # persists runtime settings written via /api/settings
+    environment:
+      # These env vars seed the initial defaults. Anything saved through the
+      # UI later overrides them and persists across container restarts.
+      BANGUMI_URL: https://api.bgm.tv
+      BANGUMI_TOKEN: ""
+      ANILIST_URL: https://graphql.anilist.co
+      CORS_ORIGINS: "*"
+      FUZZ_THRESHOLD: "80"
