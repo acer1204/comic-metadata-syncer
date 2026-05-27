@@ -9,6 +9,7 @@ Built for the use case of "I have a Chinese manga title in front of me — give 
 ## Table of contents
 - [English](#english)
   - [Features](#features)
+  - [Supported sources](#supported-sources)
   - [Architecture](#architecture)
   - [Quick start](#quick-start)
   - [Configuration](#configuration)
@@ -31,6 +32,25 @@ Built for the use case of "I have a Chinese manga title in front of me — give 
 - **Settings persistence** — change Bangumi URL / token, AniList endpoint, fuzz threshold through a built-in web UI; values are saved to a JSON file on a Docker volume and survive container restarts.
 - **OpenAPI 3.1** — `/docs` (Swagger UI), `/redoc`, and `/openapi.json` are auto-generated for every endpoint.
 - **Single-container deploy** — multi-stage Dockerfile builds the React SPA, copies it into the FastAPI image, and serves both from one process on one port.
+
+### Supported sources
+
+| Source | Strengths | Weaknesses | Auth |
+|--------|-----------|-----------|------|
+| **Bangumi** ([bgm.tv](https://bgm.tv)) | Chinese title (`name_cn`) and summary, full infobox (publisher, serialisation magazine, story/art credits, ISBN, volume count), community ratings (score / rank / votes), simplified-Chinese tags | Mostly East-Asian audience; English readers are sparse; serialisation start is stored as magazine issue numbers (e.g. `2006年21·22号`) rather than calendar dates | Optional Bearer token from [next.bgm.tv/demo/access-token](https://next.bgm.tv/demo/access-token) for a higher rate limit |
+| **AniList** ([anilist.co](https://anilist.co)) | Multi-lingual titles (`romaji` / `english` / `native`), structured volume & chapter counts, status enum (`RELEASING` / `FINISHED` / `HIATUS` / `CANCELLED`), staff with role labels, high-resolution `coverImage.extraLarge`, English description, broad genres + community tags | No Chinese title or summary; no publisher / magazine / ISBN fields | None for read; ~30 req/min rate limit |
+
+The two sources are complementary — Bangumi excels at the bibliographic / publishing side, AniList at the cataloguing / multilingual side. The lookup pipeline always queries Bangumi first (even when `source=anilist`) so a Chinese keyword can be translated into the Japanese title AniList actually indexes by.
+
+#### Adding a new source
+
+The schema is source-agnostic on purpose. To wire in a third database:
+
+1. Drop a client into `backend/app/clients/<name>.py` exposing two coroutines: `<name>_search(keyword)` returning `PreviewItem` instances and `<name>_full(item_id)` returning the canonical 23-field dict (start from `empty_detail("<name>")` and fill in what the source carries — leave the rest empty).
+2. Wire it into the parallel `asyncio.gather(...)` in `backend/app/api/metadata.py` and the `_FETCHERS` map.
+3. Optionally add a colour for the new source's card accent in `frontend/src/pages/Lookup.tsx` (key it by `source`).
+
+No frontend type changes, no schema migration.
 
 ### Architecture
 
@@ -282,6 +302,25 @@ In dev mode the frontend talks to the backend through Vite's proxy; in productio
 - **設定持久化** — Bangumi URL / Token、AniList endpoint、fuzz 閾值都可從內建 UI 修改,寫入 Docker volume 內的 JSON 檔,容器重啟也不會掉。
 - **OpenAPI 3.1** — `/docs` (Swagger UI)、`/redoc`、`/openapi.json` 自動生成,每個 endpoint 都有完整型別。
 - **單一容器部署** — Multi-stage Dockerfile 把 React SPA build 完丟進 FastAPI image,同一個程序、同一個 port 服務前後端。
+
+### 目前支援的資料來源
+
+| 來源 | 強項 | 弱項 | 認證 |
+|------|------|------|------|
+| **Bangumi** ([bgm.tv](https://bgm.tv)) | 中文標題 (`name_cn`) 與簡介、完整 infobox (出版社、連載雜誌、作者、作畫、ISBN、卷數)、社群評分 (score / rank / 投票數)、簡體中文 tag | 受眾以中日為主,英文資料稀疏;連載開始日存的是雜誌期數字串 (例如「2006年21·22号」) 而非日曆日期 | 選用 — 從 [next.bgm.tv/demo/access-token](https://next.bgm.tv/demo/access-token) 申請個人 token 可提高 rate limit |
+| **AniList** ([anilist.co](https://anilist.co)) | 多語標題 (`romaji` / `english` / `native`)、結構化卷/話數、狀態 enum (`RELEASING` / `FINISHED` / `HIATUS` / `CANCELLED`)、製作群附 role tag、`coverImage.extraLarge` 高解析封面、英文簡介、寬泛 genres + 社群 tags | 沒有中文標題或簡介;沒有出版社 / 雜誌 / ISBN 等欄位 | 讀取不需 token;rate limit 約 30 req/min |
+
+兩個來源互補 — Bangumi 擅長書誌出版面,AniList 擅長目錄分類面與多語對應。Pipeline 永遠先打一次 Bangumi (即使 `source=anilist` 也一樣),用 Bangumi 拿到的日文標題餵給 AniList,讓中文輸入也能命中 AniList 上的條目。
+
+#### 新增資料來源
+
+Schema 設計成跟來源無關,要加第三個資料庫只需要:
+
+1. 在 `backend/app/clients/<name>.py` 新增一個 client,提供兩個 coroutine — `<name>_search(keyword)` 回傳 `PreviewItem` 列表、`<name>_full(item_id)` 回傳 canonical 23 欄 dict (用 `empty_detail("<name>")` 起手,填入該來源有的欄位,沒有的保持空值)。
+2. 把它接進 `backend/app/api/metadata.py` 的並行 `asyncio.gather(...)` 與 `_FETCHERS` 對照表。
+3. (選用) 在 `frontend/src/pages/Lookup.tsx` 的 `ACCENT` 字典加一個顏色給新來源的卡片頭。
+
+前端型別不用改,也沒有 schema migration 要跑。
 
 ### 架構
 
