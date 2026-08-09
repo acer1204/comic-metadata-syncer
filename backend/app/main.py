@@ -7,9 +7,19 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from . import runtime_settings
-from .api import preview, metadata as metadata_api, settings as settings_api
+from .api import preview, metadata as metadata_api, settings as settings_api, sources as sources_api
 
 app = FastAPI(title="Metadata Syncer", version="0.1.0")
+
+# JSON 回應補 charset=utf-8：PowerShell 5.1 等舊 client 沒看到 charset 會用
+# ISO-8859-1 解碼，中文全變亂碼
+@app.middleware("http")
+async def _json_charset(request, call_next):
+    resp = await call_next(request)
+    if resp.headers.get("content-type") == "application/json":
+        resp.headers["content-type"] = "application/json; charset=utf-8"
+    return resp
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -19,6 +29,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(sources_api.router)
 app.include_router(preview.router)
 app.include_router(metadata_api.router)
 app.include_router(settings_api.router)
@@ -42,6 +53,9 @@ if STATIC_DIR.is_dir():
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
 
+    # index.html 一律 no-cache：否則瀏覽器快取舊頁後，改版的 hashed bundle 不會被載入
+    _NO_CACHE = {"Cache-Control": "no-cache"}
+
     @app.get("/{full_path:path}", include_in_schema=False)
     async def spa(full_path: str):
         if full_path.startswith("api"):
@@ -49,4 +63,4 @@ if STATIC_DIR.is_dir():
         file = STATIC_DIR / full_path
         if full_path and file.is_file():
             return FileResponse(file)
-        return FileResponse(STATIC_DIR / "index.html")
+        return FileResponse(STATIC_DIR / "index.html", headers=_NO_CACHE)

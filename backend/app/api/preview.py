@@ -29,9 +29,15 @@ class PreviewItem(BaseModel):
 
 @router.get("", response_model=list[PreviewItem])
 async def preview(q: str, source: str = "all"):
+    from fastapi import HTTPException
+    from ..sources import SOURCE_NAMES, enabled_names, is_enabled
+
+    if source != "all" and source in SOURCE_NAMES and not is_enabled(source):
+        raise HTTPException(400, f"來源 {source} 已停用（設定頁可重新啟用）")
+    en = enabled_names()
     hits: list[PreviewItem] = []
-    if source in ("all", "bangumi"):
+    if source in ("all", "bangumi") and "bangumi" in en:
         hits.extend(await bangumi_search(q))
-    if source in ("all", "anilist"):
+    if source in ("all", "anilist") and "anilist" in en:
         hits.extend(await anilist_search(q))
     return hits

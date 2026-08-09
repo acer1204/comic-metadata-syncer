@@ -139,6 +139,23 @@ Three families of endpoints. Every path is prefixed with `/api`.
 GET /api/health  →  { "status": "ok" }
 ```
 
+#### Sources
+
+```
+GET /api/sources  →  registered sources and their status
+```
+
+```json
+[
+  {"name": "bangumi", "enabled": true, "ready": true, "requires_key": false, "nfo_crawl": false},
+  {"name": "anilist", "enabled": true, "ready": true, "requires_key": false, "nfo_crawl": false}
+]
+```
+
+Sources can be toggled on/off from the Settings page (or `PUT /api/settings` with
+`enabled_sources`). A disabled source is skipped by `source=all` searches, and
+requesting it explicitly returns `400`.
+
 #### 1. `GET /api/preview` — lightweight candidates
 
 Use when you only need to render a *list of choices* (titles + cover + score). One outbound API call per source, no detail fetch.
@@ -221,6 +238,7 @@ PUT body:
 {
   "bangumi_url": "https://api.bgm.tv",
   "bangumi_token": "your_personal_access_token",
+  "enabled_sources": ["bangumi", "anilist"],
   "anilist_url": "https://graphql.anilist.co",
   "fuzz_threshold": 80
 }
@@ -382,6 +400,15 @@ Image 與 container 都叫 `comic-metadata-syncer`,compose stack 也是同名,Do
 ```
 GET /api/health  →  { "status": "ok" }
 ```
+
+#### Sources
+
+```
+GET /api/sources  →  已註冊來源與狀態 (enabled / ready / requires_key)
+```
+
+來源可在設定頁勾選啟用/停用 (或 `PUT /api/settings` 帶 `enabled_sources`)。
+停用的來源在 `source=all` 搜尋時會被跳過,指名查詢會回 `400`。
 
 #### 1. `GET /api/preview` — 輕量候選清單
 

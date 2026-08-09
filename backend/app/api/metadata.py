@@ -35,12 +35,18 @@ _FETCHERS = {
 
 @router.get("")
 async def metadata(q: str, source: str = "all"):
-    want_bgm = source in ("all", "bangumi")
-    want_ani = source in ("all", "anilist")
+    from ..sources import SOURCE_NAMES, enabled_names, is_enabled
+
+    if source != "all" and source in SOURCE_NAMES and not is_enabled(source):
+        raise HTTPException(400, f"來源 {source} 已停用（設定頁可重新啟用）")
+    en = enabled_names()
+    want_bgm = source in ("all", "bangumi") and "bangumi" in en
+    want_ani = source in ("all", "anilist") and "anilist" in en
 
     # Always probe Bangumi for the title-translation bridge, even when caller
     # asked for AniList only — otherwise Chinese queries return zero AniList hits.
-    bgm_probe = await bangumi_search(q, limit=CANDIDATES_PER_SOURCE)
+    # （bangumi 被停用時不 probe，AniList 直接用原始 query）
+    bgm_probe = await bangumi_search(q, limit=CANDIDATES_PER_SOURCE) if "bangumi" in en else []
     bgm_hits = bgm_probe if want_bgm else []
 
     ani_q = bgm_probe[0].title_native if (bgm_probe and bgm_probe[0].title_native) else q
@@ -80,6 +86,9 @@ async def metadata_by_id(source: str, item_id: str):
     fetcher = _FETCHERS.get(source.lower())
     if fetcher is None:
         raise HTTPException(400, f"unknown source: {source!r} (expected: bangumi, anilist)")
+    from ..sources import is_enabled
+    if not is_enabled(source):
+        raise HTTPException(400, f"來源 {source} 已停用（設定頁可重新啟用）")
     try:
         detail = await fetcher(item_id)
     except httpx.HTTPStatusError as e:

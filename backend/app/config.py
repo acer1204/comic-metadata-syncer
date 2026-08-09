@@ -17,5 +17,8 @@ class Settings(BaseSettings):
     # Fuzzy match floor (used by future filters; rank is unaffected)
     fuzz_threshold: int = 80
 
+    # 啟用的來源（逗號分隔）；停用的來源不參與搜尋
+    enabled_sources: str = "bangumi,anilist"
+
 
 settings = Settings()

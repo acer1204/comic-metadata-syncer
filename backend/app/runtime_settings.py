@@ -15,7 +15,8 @@ from pathlib import Path
 from .config import settings
 
 # Anything outside this set is rejected by update().
-WRITABLE_KEYS = {"bangumi_url", "bangumi_token", "anilist_url", "fuzz_threshold"}
+WRITABLE_KEYS = {"bangumi_url", "bangumi_token", "anilist_url", "fuzz_threshold",
+                 "enabled_sources"}
 
 # File path lives under the data volume (./data on host).
 SETTINGS_FILE = Path("/app/data/settings.json")
@@ -55,9 +56,11 @@ def update(updates: dict) -> None:
 
 def current() -> dict:
     """Effective values for the UI. Token never returned — only a presence flag."""
+    from .sources import enabled_names
     return {
         "bangumi_url": settings.bangumi_url,
         "bangumi_token_set": bool(settings.bangumi_token),
         "anilist_url": settings.anilist_url,
         "fuzz_threshold": settings.fuzz_threshold,
+        "enabled_sources": enabled_names(),
     }

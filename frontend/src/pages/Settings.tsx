@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Api, SettingsOut, SettingsPatch } from "../lib/api";
+import { Api, SettingsOut, SettingsPatch, SourceStatus } from "../lib/api";
 
 export default function Settings() {
   const [eff, setEff] = useState<SettingsOut | null>(null);
@@ -8,6 +8,8 @@ export default function Settings() {
   const [touchedToken, setTouchedToken] = useState(false);
   const [anilistUrl, setAnilistUrl] = useState("");
   const [fuzz, setFuzz] = useState(80);
+  const [sources, setSources] = useState<SourceStatus[]>([]);
+  const [enabled, setEnabled] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
 
@@ -17,6 +19,8 @@ export default function Settings() {
     setBangumiUrl(s.bangumi_url);
     setAnilistUrl(s.anilist_url);
     setFuzz(s.fuzz_threshold);
+    setEnabled(s.enabled_sources);
+    setSources(await Api.sources());
     setBangumiToken("");
     setTouchedToken(false);
   }
@@ -29,11 +33,14 @@ export default function Settings() {
         bangumi_url: bangumiUrl,
         anilist_url: anilistUrl,
         fuzz_threshold: fuzz,
+        enabled_sources: enabled,
       };
       // Only include token in payload if user actively typed something in this session
       if (touchedToken) patch.bangumi_token = bangumiToken;
       const updated = await Api.updateSettings(patch);
       setEff(updated);
+      setEnabled(updated.enabled_sources);
+      setSources(await Api.sources());
       setBangumiToken("");
       setTouchedToken(false);
       setMsg("✅ 已儲存,新設定立即生效");
@@ -55,6 +62,36 @@ export default function Settings() {
         </div>
         <a href="#" style={{ fontSize: 14 }}>← 返回查詢</a>
       </header>
+
+      <Section title="來源">
+        <Field label="啟用的 metadata 來源" hint="停用的來源不參與搜尋(source=all 會跳過,指名查詢會回錯誤);立即生效">
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            {sources.map(s => (
+              <label key={s.name} style={{
+                display: "flex", alignItems: "center", gap: 10,
+                background: "#0d1117", border: "1px solid #30363d", borderRadius: 6,
+                padding: "8px 10px", cursor: "pointer",
+              }}>
+                <input
+                  type="checkbox"
+                  checked={enabled.includes(s.name)}
+                  onChange={e => setEnabled(
+                    e.target.checked
+                      ? [...enabled, s.name]
+                      : enabled.filter(n => n !== s.name)
+                  )}
+                />
+                <span style={{ fontWeight: 600, width: 80 }}>
+                  {s.name.charAt(0).toUpperCase() + s.name.slice(1)}
+                </span>
+                <span style={{ fontSize: 12, color: s.ready ? "#3fb950" : "#d29922" }}>
+                  {s.ready ? "✓ 可用" : "⚠ 缺設定"}
+                </span>
+              </label>
+            ))}
+          </div>
+        </Field>
+      </Section>
 
       <Section title="Bangumi">
         <Field label="URL" hint="預設 https://api.bgm.tv;若自架 bangumi/server 改成你的位址">

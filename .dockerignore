@@ -8,7 +8,6 @@
 **/dist
 backend/data
 data
-.claude
 *.log
 .git
 .gitignore

@@ -39,6 +39,7 @@ export interface SettingsOut {
   bangumi_token_set: boolean;
   anilist_url: string;
   fuzz_threshold: number;
+  enabled_sources: string[];
 }
 
 export interface SettingsPatch {
@@ -46,10 +47,20 @@ export interface SettingsPatch {
   bangumi_token?: string;     // omit field to leave unchanged; "" to clear
   anilist_url?: string;
   fuzz_threshold?: number;
+  enabled_sources?: string[];
+}
+
+export interface SourceStatus {
+  name: string;
+  enabled: boolean;
+  ready: boolean;
+  requires_key: boolean;
+  nfo_crawl: boolean;
 }
 
 export const Api = {
   health: () => api.get<{ status: string }>("/health").then(r => r.data),
+  sources: () => api.get<SourceStatus[]>("/sources").then(r => r.data),
   metadata: (q: string, source: "all" | "bangumi" | "anilist" = "all") =>
     api.get<MetadataResult>("/metadata", { params: { q, source } }).then(r => r.data),
   getSettings: () => api.get<SettingsOut>("/settings").then(r => r.data),
