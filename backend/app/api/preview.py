@@ -13,18 +13,19 @@ router = APIRouter(prefix="/api/preview", tags=["preview"])
 
 
 class PreviewItem(BaseModel):
+    """統一的 preview 形狀 — 與 show / adult-metadata-syncer 完全相同。"""
     source: str
     id: str
     title_cn: str | None = None
     title_native: str | None = None
-    title_romaji: str | None = None
     title_english: str | None = None
-    date: str | None = None
+    year: str | None = None
     url: str | None = None
     cover: str | None = None
     score: float = 0
-    has_summary: bool = False   # 該來源有沒有提供 summary/description
-    tag_count: int = 0          # 該來源附給這部作品的 tag 數量
+    overview: str = ""          # 簡介節錄
+    aliases: list[str] = []     # 別名（romaji 等）
+    hint: str = ""              # 傳回給 /api/metadata 的來源內部提示（本平台未用）
 
 
 @router.get("", response_model=list[PreviewItem])

@@ -74,19 +74,17 @@ async def anilist_search(keyword: str) -> list:
         score = max(fuzz.WRatio(keyword, na),
                     fuzz.WRatio(keyword, ro),
                     fuzz.WRatio(keyword, en))
-        ani_tags = m.get("tags") or []
         hits.append(SearchHit(
             source="anilist",
             id=str(m["id"]),
             title_native=na or None,
-            title_romaji=ro or None,
             title_english=en or None,
-            date=str(m.get("startDate", {}).get("year") or ""),
+            year=str(m.get("startDate", {}).get("year") or ""),
             url=m.get("siteUrl"),
             cover=(m.get("coverImage") or {}).get("extraLarge"),
             score=round(score, 1),
-            has_summary=bool(m.get("description")),
-            tag_count=len(ani_tags),
+            overview=_strip_html(m.get("description") or "")[:200],
+            aliases=[ro] if ro else [],
         ))
     return sorted(hits, key=lambda h: h.score, reverse=True)
 

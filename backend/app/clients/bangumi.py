@@ -147,18 +147,16 @@ async def bangumi_search(keyword: str, limit: int = 5) -> list:
             fuzz.WRatio(kw_lo, jp.lower()),
             fuzz.WRatio(simp_lo, cn.lower()),
         )
-        tags = item.get("tags") or []
         hits.append(SearchHit(
             source="bangumi",
             id=str(item["id"]),
             title_cn=cn or None,
             title_native=jp or None,
-            date=item.get("date"),
+            year=(item.get("date") or "")[:4],
             url=f"https://bgm.tv/subject/{item['id']}",
             cover=(item.get("images") or {}).get("large"),
             score=round(score, 1),
-            has_summary=bool(item.get("summary")),
-            tag_count=len(tags),
+            overview=(item.get("summary") or "")[:200],
         ))
     hits.sort(key=lambda h: h.score, reverse=True)
     return hits[:limit]

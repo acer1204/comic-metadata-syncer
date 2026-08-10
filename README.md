@@ -164,7 +164,8 @@ Query string:
 - `q` — search keyword (Chinese / Japanese / English all accepted)
 - `source` — `all` (default) / `bangumi` / `anilist`
 
-Each item has 12 fields:
+Each item has 12 fields — the same shape as the sibling
+show / adult metadata-syncer services, so a client can share one integration:
 
 ```json
 {
@@ -172,18 +173,20 @@ Each item has 12 fields:
   "id": "31469",
   "title_cn": "出包王女",
   "title_native": "To LOVEる -とらぶる-",
-  "title_romaji": null,
   "title_english": null,
-  "date": "2006-11-02",
+  "year": "2006",
   "url": "https://bgm.tv/subject/31469",
   "cover": "https://lain.bgm.tv/pic/cover/l/...",
   "score": 100.0,
-  "has_summary": true,
-  "tag_count": 30
+  "overview": "簡介節錄…",
+  "aliases": [],
+  "hint": ""
 }
 ```
 
-`has_summary` and `tag_count` give a hint of which candidate is data-rich before you pay for the full detail fetch.
+`overview` is a short excerpt so you can gauge which candidate is data-rich
+before you pay for the full detail fetch. AniList puts the romaji title in
+`aliases`.
 
 #### 2. `GET /api/metadata` — full canonical metadata by search
 
@@ -418,7 +421,7 @@ Query 參數:
 - `q` — 搜尋關鍵字 (中/日/英都吃)
 - `source` — `all` (預設) / `bangumi` / `anilist`
 
-每筆 12 個欄位 (見英文版範例)。`has_summary` 和 `tag_count` 是用來在抓完整詳情前先看「哪個來源資料比較豐富」。
+每筆 12 個欄位 (見英文版範例)，與姊妹作 show / adult metadata-syncer 的 preview **完全同形**。`overview` 是簡介節錄,可在抓完整詳情前先看「哪個來源資料比較豐富」;AniList 的 romaji 標題放在 `aliases`。
 
 #### 2. `GET /api/metadata` — 完整 metadata 查詢
 
