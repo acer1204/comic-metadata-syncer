@@ -45,6 +45,26 @@ def health():
     return {"status": "ok"}
 
 
+# ─── MCP server（Streamable HTTP, /mcp）───────────────────────────────
+# 與 show / jav-metadata-syncer 共用同一組核心 tool 名稱，agent 可一套邏輯接三服務
+MCP_TOOLS = [
+    "list_sources", "preview_search", "metadata_search", "metadata_by_id",
+    "get_settings", "update_settings",
+]
+try:
+    from fastapi_mcp import FastApiMCP
+    mcp = FastApiMCP(
+        app,
+        name="Comic Metadata Syncer",
+        description="漫畫 metadata 查詢（Bangumi / AniList），統一 canonical JSON。",
+        include_operations=MCP_TOOLS,
+    )
+    mcp.mount_http()  # Streamable HTTP transport at /mcp
+except Exception as e:  # fastapi-mcp 未安裝或版本 mismatch 時降級為純 REST
+    import logging
+    logging.warning(f"MCP mount 失敗，降級為純 REST API: {e}")
+
+
 # In Docker the built frontend is copied to /app/static.
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 

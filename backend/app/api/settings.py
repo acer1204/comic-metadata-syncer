@@ -29,12 +29,12 @@ class SettingsIn(BaseModel):
     enabled_sources: list[str] | None = None
 
 
-@router.get("", response_model=SettingsOut)
+@router.get("", response_model=SettingsOut, operation_id="get_settings")
 def get_settings():
     return SettingsOut(**runtime_settings.current())
 
 
-@router.put("", response_model=SettingsOut)
+@router.put("", response_model=SettingsOut, operation_id="update_settings")
 def update_settings(body: SettingsIn):
     updates = body.model_dump(exclude_none=True)
     if "enabled_sources" in updates:

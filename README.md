@@ -508,3 +508,13 @@ The only obligation is keeping the copyright notice in copies or substantial por
 This project does not store, host, or redistribute any manga content. It only queries publicly available metadata APIs (Bangumi, AniList) under their respective terms of service. Users are responsible for complying with those terms.
 
 本專案不儲存、不託管、不轉發任何漫畫內容,僅查詢公開的 metadata API (Bangumi、AniList),並遵守各服務的使用條款。使用者需自行確保符合對應服務的規範。
+
+## MCP server（Streamable HTTP）
+
+本服務同時是一個 **MCP server**，掛在 `http://localhost:8102/mcp`（Streamable HTTP transport），可直接接入任何支援 MCP 的 agent。
+
+三個 metadata-syncer（comic / show / jav）共用同一組**核心 tools**，agent 用一套邏輯就能接三個服務：
+
+```
+list_sources / preview_search / metadata_search / metadata_by_id / get_settings / update_settings
+```

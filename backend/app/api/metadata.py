@@ -33,7 +33,7 @@ _FETCHERS = {
 }
 
 
-@router.get("")
+@router.get("", operation_id="metadata_search")
 async def metadata(q: str, source: str = "all"):
     from ..sources import SOURCE_NAMES, enabled_names, is_enabled
 
@@ -74,7 +74,7 @@ async def metadata(q: str, source: str = "all"):
     return {"query": q, "sources": sources}
 
 
-@router.get("/{source}/{item_id}", summary="Metadata by id")
+@router.get("/{source}/{item_id}", operation_id="metadata_by_id", summary="Metadata by id")
 async def metadata_by_id(source: str, item_id: str):
     """Fetch one item's full canonical detail directly by (source, id).
 

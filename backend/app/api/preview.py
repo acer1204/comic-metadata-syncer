@@ -28,7 +28,7 @@ class PreviewItem(BaseModel):
     hint: str = ""              # 傳回給 /api/metadata 的來源內部提示（本平台未用）
 
 
-@router.get("", response_model=list[PreviewItem])
+@router.get("", response_model=list[PreviewItem], operation_id="preview_search")
 async def preview(q: str, source: str = "all"):
     from fastapi import HTTPException
     from ..sources import SOURCE_NAMES, enabled_names, is_enabled
