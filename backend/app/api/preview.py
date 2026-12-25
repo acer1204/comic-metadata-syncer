@@ -33,7 +33,10 @@ async def preview(q: str, source: str = "all"):
     from fastapi import HTTPException
     from ..sources import SOURCE_NAMES, enabled_names, is_enabled
 
-    if source != "all" and source in SOURCE_NAMES and not is_enabled(source):
+    source = source.lower()
+    if source != "all" and source not in SOURCE_NAMES:
+        raise HTTPException(400, f"unknown source: {source!r} (expected: all, {', '.join(SOURCE_NAMES)})")
+    if source != "all" and not is_enabled(source):
         raise HTTPException(400, f"來源 {source} 已停用（設定頁可重新啟用）")
     en = enabled_names()
     hits: list[PreviewItem] = []
