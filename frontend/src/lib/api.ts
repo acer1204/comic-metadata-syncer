@@ -60,6 +60,7 @@ export interface SourceStatus {
 
 export const Api = {
   health: () => api.get<{ status: string }>("/health").then(r => r.data),
+  version: () => api.get<{ name: string; version: string }>("/version").then(r => r.data),
   sources: () => api.get<SourceStatus[]>("/sources").then(r => r.data),
   metadata: (q: string, source: "all" | "bangumi" | "anilist" = "all") =>
     api.get<MetadataResult>("/metadata", { params: { q, source } }).then(r => r.data),

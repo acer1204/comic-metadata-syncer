@@ -136,7 +136,8 @@ Three families of endpoints. Every path is prefixed with `/api`.
 #### Health
 
 ```
-GET /api/health  →  { "status": "ok" }
+GET /api/health   →  { "status": "ok" }
+GET /api/version  →  { "name": "comic-metadata-syncer", "version": "v1.02.02" }
 ```
 
 #### Sources
@@ -401,7 +402,8 @@ Image 與 container 都叫 `comic-metadata-syncer`,compose stack 也是同名,Do
 #### Health
 
 ```
-GET /api/health  →  { "status": "ok" }
+GET /api/health   →  { "status": "ok" }
+GET /api/version  →  { "name": "comic-metadata-syncer", "version": "v1.02.02" }
 ```
 
 #### Sources
@@ -493,6 +495,22 @@ npm run dev                     # Vite 跑在 http://localhost:5173,
 - **前端**: React 18 · Vite 5 · TypeScript 5 · axios
 - **容器**: Multi-stage Dockerfile (node 24-alpine → python 3.12-slim)
 - **部署**: Docker Compose,單一 port (8102 → 容器內 8000)
+
+---
+
+## Versioning / 版本
+
+`vX.YY.ZZ` — last two digits: small updates and fixes; middle two: new features; first: major changes that may break compatibility.
+
+版本號格式為 `vX.YY.ZZ`：
+
+| 位置 | 什麼時候改 | 例子 |
+|---|---|---|
+| 末 2 碼 | 小更新、錯誤或安全性修正 | `v1.02.02` → `v1.02.03` |
+| 中間 2 碼 | 新增功能 | `v1.02.02` → `v1.03.00` |
+| 第 1 碼 | 大幅調整，可能不相容舊版 | `v1.02.02` → `v2.00.00` |
+
+執行中的版本可在設定頁標題旁或 `GET /api/version` 查看。版本號只定義在 `backend/app/__init__.py`，發版時改這裡並建立同名的 git tag。
 
 ---
 

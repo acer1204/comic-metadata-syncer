@@ -6,10 +6,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import settings
-from . import runtime_settings
+from . import __version__, runtime_settings
 from .api import preview, metadata as metadata_api, settings as settings_api, sources as sources_api
 
-app = FastAPI(title="Metadata Syncer", version="0.1.0")
+app = FastAPI(title="Metadata Syncer", version=__version__)
 
 # JSON 回應補 charset=utf-8：PowerShell 5.1 等舊 client 沒看到 charset 會用
 # ISO-8859-1 解碼，中文全變亂碼
@@ -43,6 +43,11 @@ def _load_overrides() -> None:
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/api/version")
+def version():
+    return {"name": "comic-metadata-syncer", "version": f"v{__version__}"}
 
 
 # ─── MCP server（Streamable HTTP, /mcp）───────────────────────────────
